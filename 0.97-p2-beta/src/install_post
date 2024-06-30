@@ -3,7 +3,7 @@
 for i in comp1 comp2 g++ gdb misc patch
 do
     echo "Please insert ${i} floppy disk to fd0 and press enter to install"
-    read
+    read -r
     umount /mnt > /dev/null 2>&1
     mount /dev/fd0h1200 /mnt > /dev/null 2>&1
     case ${i} in
