@@ -1,6 +1,6 @@
-#!/bin/sh
+#!/bin/bash
 
-function setup_from_code() {
+function Setup_from_code() {
     local src=$1
     local dst=$(echo ${src}|cut -d\. -f 1,2)
     echo "Compiling $src..."
@@ -15,7 +15,7 @@ function setup_from_code() {
     sleep 2
 }
 
-function setup_lilo() {
+function Setup_lilo() {
     mv /etc/Image /
     rdev /Image /dev/hda2
     cp /Image /Image.old
@@ -27,10 +27,11 @@ function setup_lilo() {
 }
 
 #setup_lilo lilo6.tar.Z
-setup_from_code admu-1.4.tar.Z
-setup_from_code poe-1.6.tar.Z
+Setup_from_code admu-1.4.tar.Z
+Setup_from_code poe-1.6.tar.Z
 
 # Compile gawk-1.01
+echo "Compiling gawk-1.01..."
 tar xZf /mnt/awk-1.01.tar.Z -C /tmp
 cd /tmp/awk-1.01
 make > /dev/null 2>&1
@@ -38,6 +39,11 @@ cp gawk /usr/bin
 ln -sf /usr/bin/gawk /usr/bin/awk
 cd /tmp
 rm -rf awk-1.01
+
+# Copy lib 2.2.2 files
+echo "Copy lib 2.2.2 files..."
+gzip -dc /mnt/libc.2.2.2.gz > /lib/libc.2.2.2
+gzip -dc /mnt/libm.2.2.2.gz > /lib/libm.2.2.2
 
 ln -sf /usr/bin/ctrlaltdel /bin/ctrlaltdel
 ln -sf /bin/umount /etc/umount
