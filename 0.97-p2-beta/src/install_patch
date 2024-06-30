@@ -45,6 +45,14 @@ echo "Copy lib 2.2.2 files..."
 gzip -dc /mnt/libc.2.2.2.gz > /lib/libc.2.2.2
 gzip -dc /mnt/libm.2.2.2.gz > /lib/libm.2.2.2
 
+# Fix linux source files
+echo "Fixing source files..."
+cd /usr/src
+mv linux-mcc linux
+cd linux
+sed 's/-mcc//g' Makefile > Makefile.tmp
+mv Makefile.tmp Makefile
+
 ln -sf /usr/bin/ctrlaltdel /bin/ctrlaltdel
 ln -sf /bin/umount /etc/umount
 cat > /etc/fstab << EOF
