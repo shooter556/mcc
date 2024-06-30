@@ -1,0 +1,50 @@
+#!/bin/sh
+
+function setup_from_code() {
+    local src=$1
+    local dst=$(echo ${src}|cut -d\. -f 1,2)
+    echo "Compiling $src..."
+    cp /mnt/${src} /tmp/
+    cd /tmp
+    tar xZf ${src}
+    cd ${dst}
+    make install > /dev/null 2>&1
+    cd ..
+    rm -rf ${src}
+    rm -rf ${dst}
+    sleep 2
+}
+
+function setup_lilo() {
+    mv /etc/Image /
+    rdev /Image /dev/hda2
+    cp /Image /Image.old
+    local src=$1
+    tar xZf ${src} -C /
+    cd /etc/lilo
+    ./install
+    sleep 2
+}
+
+#setup_lilo lilo6.tar.Z
+setup_from_code admu-1.4.tar.Z
+setup_from_code poe-1.6.tar.Z
+
+# Compile gawk-1.01
+tar xZf /mnt/awk-1.01.tar.Z -C /tmp
+cd /tmp/awk-1.01
+make > /dev/null 2>&1
+cp gawk /usr/bin
+ln -sf /usr/bin/gawk /usr/bin/awk
+cd /tmp
+rm -rf awk-1.01
+
+ln -sf /usr/bin/ctrlaltdel /bin/ctrlaltdel
+ln -sf /bin/umount /etc/umount
+cat > /etc/fstab << EOF
+/dev/hda2 / ext defaults
+/dev/hda1 none swap defaults
+EOF
+
+sed "s/PS1.*/PS1=\'\\\w\ \\\\$\ \'/g" /root/.bashrc > /tmp/bashrc
+mv /tmp/bashrc /root/.bashrc
