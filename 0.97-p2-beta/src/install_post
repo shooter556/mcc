@@ -4,27 +4,41 @@ for i in comp1 comp2 g++ gdb misc patch
 do
     echo "Please insert ${i} floppy disk to fd0 and press enter to install"
     read -r
-    umount /mnt > /dev/null 2>&1
-    mount /dev/fd0h1200 /mnt > /dev/null 2>&1
-    case ${i} in
-        comp1)
-            (echo n;echo y;echo y;echo y) | /mnt/install_${i}
-            ;;
-        comp2)
-            (echo n;echo y;echo y;echo y;echo y;echo y) | /mnt/install_${i}
-            ;;
-        g++|gdb)
-            (echo n;echo y;echo y) | /mnt/install_${i}
-            ;;
-        misc)
-            (echo n;echo y;echo y;echo y;echo y;echo y;echo y;echo y) | /mnt/install_${i}
-            ;;
-        *)
-            /mnt/install_${i}
-            ;;
-    esac
+    while true
+    do
+        umount /mnt > /dev/null 2>&1
+        mount /dev/fd0h1200 /mnt > /dev/null 2>&1
+        if [ -f /mnt/install_$i ]
+        then
+            case ${i} in
+                comp1)
+                    (echo n;echo y;echo y;echo y) | /mnt/install_${i}
+		    break
+                    ;;
+                comp2)
+                    (echo n;echo y;echo y;echo y;echo y;echo y) | /mnt/install_${i}
+		    break
+                    ;;
+                g++|gdb)
+                    (echo n;echo y;echo y) | /mnt/install_${i}
+		    break
+                    ;;
+                misc)
+                    (echo n;echo y;echo y;echo y;echo y;echo y;echo y;echo y) | /mnt/install_${i}
+		    break
+                    ;;
+                *)
+                    /mnt/install_${i}
+		    break
+                    ;;
+            esac
+	else
+	    echo "Please insert the correct disk --- $i."
+	    read -r
+        fi
+    done
 done
 umount /mnt > /dev/null 2>&1
 echo
-echo "Better reboot the system to make everything take effect."
+echo "Now you can reboot the system."
 echo
