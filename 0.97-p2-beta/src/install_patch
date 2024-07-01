@@ -33,13 +33,16 @@ Setup_from_code poe-1.6.taz
 
 # Compile gawk-1.01
 echo "Compiling gawk-1.01..."
-tar xzf /mnt/awk-1.01.taz -C /tmp
+gzip -dc /mnt/awk-1.01.taz > /tmp/awk-1.01.tar
+cd /tmp
+tar xf awk-1.01.tar
 cd /tmp/awk-1.01
 make > /dev/null 2>&1
 cp gawk /usr/bin
 ln -sf /usr/bin/gawk /usr/bin/awk
 cd /tmp
 rm -rf awk-1.01
+rm -f awk-1.01.tar
 
 # Copy lib 2.2.2 files
 echo "Copy lib 2.2.2 files..."
