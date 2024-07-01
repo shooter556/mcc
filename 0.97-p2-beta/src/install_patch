@@ -4,10 +4,10 @@ function Setup_from_code() {
     local src=$1
     local dst=$(echo ${src}|cut -d\. -f 1,2)
     echo "Compiling $src..."
-    cp /mnt/${src} /tmp/
+    gzip -dc /mnt/${src} > /tmp/${dst}.tar
     cd /tmp
-    tar xZf ${src}
-    cd ${dst}
+    tar xf ${dst}.tar
+    cd /tmp/${dst}
     make install > /dev/null 2>&1
     cd ..
     rm -rf ${src}
@@ -20,19 +20,19 @@ function Setup_lilo() {
     rdev /Image /dev/hda2
     cp /Image /Image.old
     local src=$1
-    tar xZf ${src} -C /
+    tar xzf ${src} -C /
     cd /etc/lilo
     ./install
     sleep 2
 }
 
 #setup_lilo lilo6.tar.Z
-Setup_from_code admu-1.4.tar.Z
-Setup_from_code poe-1.6.tar.Z
+Setup_from_code admu-1.4.taz
+Setup_from_code poe-1.6.taz
 
 # Compile gawk-1.01
 echo "Compiling gawk-1.01..."
-tar xZf /mnt/awk-1.01.tar.Z -C /tmp
+tar xzf /mnt/awk-1.01.taz -C /tmp
 cd /tmp/awk-1.01
 make > /dev/null 2>&1
 cp gawk /usr/bin
