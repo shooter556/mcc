@@ -12,6 +12,7 @@ function Setup_from_code() {
     cd ..
     rm -rf ${src}
     rm -rf ${dst}
+    rm -rf ${dst}.tar
     sleep 2
 }
 
