@@ -54,7 +54,19 @@ echo "Fixing source files..."
 cd /usr/src
 mv linux-mcc linux
 cd linux
-sed 's/-mcc//g' Makefile > Makefile.tmp
+sed -e '/^KB/ s/^/# /' \
+	-e '/^KEYBOARD/ s/^/# /' \
+	-e '/KBD_US/ s/^# //' \
+	-e '/^ROOT_DEV/ s/.*/ROOT_DEV = \/dev\/hda2/' \
+	-e '/^#SVGA_MODE/ s/.*/SVGA_MODE= -DSVGA_MODE=NORMAL_VGA/' \
+	-e 's/-mcc//g' \
+	Makefile > Makefile.tmp
+mv Makefile.tmp Makefile
+cd net
+sed -e '/^SUBDIRS/ s/.*/SUBDIRS = tcp/' \
+	-e '/^SOCK_FLAGS/ s/.*/SOCK_FLAGS = -DINET_SOCKETS/' \
+	-e '/#tcp\/tcpip.o/ s/#//g' \
+	Makefile > Makefile.tmp
 mv Makefile.tmp Makefile
 
 ln -sf /usr/bin/ctrlaltdel /bin/ctrlaltdel
