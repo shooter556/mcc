@@ -62,6 +62,9 @@ sed -e '/^KB/ s/^/# /' \
 	-e 's/-mcc//g' \
 	Makefile > Makefile.tmp
 mv Makefile.tmp Makefile
+sed -e '/^#define SYS_SIZE/ s/.*/#define SYS_SIZE 0x7000/' \
+	tools/build.c > tools/build.c.tmp
+mv tools/build.c.tmp tools/build.c
 cd net
 sed -e '/^SUBDIRS/ s/.*/SUBDIRS = tcp/' \
 	-e '/^SOCK_FLAGS/ s/.*/SOCK_FLAGS = -DINET_SOCKETS/' \
