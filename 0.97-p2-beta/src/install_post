@@ -7,6 +7,7 @@ for i in comp1 comp2 g++ gdb misc patch
 do
     echo "Please insert ${i} floppy disk to fd0 and press enter to install"
     mount /dev/fd0h1200 /mnt > /dev/null 2>&1
+    df | grep mnt
     read -r
     while true
     do
