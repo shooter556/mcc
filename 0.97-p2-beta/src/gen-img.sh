@@ -13,12 +13,18 @@ Copy_to_image () {
     else
         local dst_file="../${temp_dir}/bin/${file}"
     fi
-    if [[ $(sudo sha256sum "${src_file}" "${dst_file}" | awk '{print $1}' | uniq | wc -l) != "1" ]]
+    if [ ! -f "${dst_file}" ]
     then
+        echo "${file} 1st time copied to image ${image}."
         sudo cp "${src_file}" "${dst_file}"
-        echo "${file} copied to the image ${image}."
     else
-        echo "${file} no change. Skipped."
+        if [[ $(sudo sha256sum "${src_file}" "${dst_file}" | awk '{print $1}' | uniq | wc -l) != "1" ]]
+        then
+            sudo cp "${src_file}" "${dst_file}"
+            echo "${file} copied to the image ${image}."
+        else
+            echo "${file} no change. Skipped."
+        fi
     fi
     sudo umount ../"${temp_dir}"
     if [[ $? == 0 ]]
@@ -31,5 +37,6 @@ Copy_to_image () {
 }
 
 Copy_to_image 6-patch.flp install_patch 
+Copy_to_image root.flp fwrap.sh 
 Copy_to_image root.flp install_root 
 Copy_to_image root.flp install_post 
