@@ -15,30 +15,35 @@ do
             case ${i} in
                 comp1)
                     (echo n;echo y;echo y;echo y) | /mnt/install_${i}
+                    umount /mnt > /dev/null 2>&1
 		    break
                     ;;
                 comp2)
                     (echo n;echo y;echo y;echo y;echo y;echo y) | /mnt/install_${i}
+                    umount /mnt > /dev/null 2>&1
 		    break
                     ;;
                 g++|gdb)
                     (echo n;echo y;echo y) | /mnt/install_${i}
+                    umount /mnt > /dev/null 2>&1
 		    break
                     ;;
                 misc)
                     (echo n;echo y;echo y;echo y;echo y;echo y;echo y;echo y) | /mnt/install_${i}
+                    umount /mnt > /dev/null 2>&1
 		    break
                     ;;
                 *)
                     /mnt/install_${i}
+                    umount /mnt > /dev/null 2>&1
 		    break
                     ;;
             esac
 	else
 	    echo "Please insert the correct disk --- $i."
+            umount /mnt > /dev/null 2>&1
 	    read -r
         fi
-        umount /mnt > /dev/null 2>&1
     done
 done
 echo
