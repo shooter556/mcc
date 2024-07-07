@@ -1,13 +1,14 @@
 #!/bin/bash
 
+# 1st argument is the disk size, 2nd argument is the swap size
 tgt_disk="/dev/hda"
 
 # CHS=?? cylinders; 16 heads; 63 sectors
 # Unit: MB
-disk_size=200
-final_cyl=$(echo "${disk_size}*1024*1024/(16*63*512)"|bc)
-swap_size=16
-swap_cyl=$(echo "${swap_size}*1024*1024/(16*63*512)"|bc)
+disk_size=${1:-}
+final_cyl=$(( disk_size * 1024 * 1024 / (16*63*512) ))
+swap_size=${2:-}
+swap_cyl=$(( swap_size * 1024 * 1024/ (16*63*512) ))
 
 function Gen_cmd () {
     local input="$1"
