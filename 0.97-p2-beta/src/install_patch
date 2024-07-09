@@ -60,8 +60,15 @@ sed -e '/^KB/ s/^/# /' \
 	-e '/^ROOT_DEV/ s/.*/ROOT_DEV = \/dev\/hda2/' \
 	-e '/^#SVGA_MODE/ s/.*/SVGA_MODE= -DSVGA_MODE=NORMAL_VGA/' \
 	-e 's/-mcc//g' \
+	-e '/DRIVERS/ s\ \\$//' \
+	-e '/scsi.a/ s/^/#/' \
 	Makefile > Makefile.tmp
 mv Makefile.tmp Makefile
+# Remove scsi drivers in kernel config
+sed -e '/#ifdef CONFIG_SCSI/ s/^/#undef CONFIG_SCSI' \
+	init/main.c > init/main.c.tmp
+mv init/main.c.tmp init/main.c
+# Let the system can generate bigger size kernel image
 sed -e '/^#define SYS_SIZE/ s/.*/#define SYS_SIZE 0x7000/' \
 	tools/build.c > tools/build.c.tmp
 mv tools/build.c.tmp tools/build.c
