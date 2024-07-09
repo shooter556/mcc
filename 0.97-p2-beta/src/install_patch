@@ -65,7 +65,7 @@ sed -e '/^KB/ s/^/# /' \
 	Makefile > Makefile.tmp
 mv Makefile.tmp Makefile
 # Remove scsi drivers in kernel config
-sed -e '/#ifdef CONFIG_SCSI/ s/^/#undef CONFIG_SCSI' \
+sed -e '/#ifdef CONFIG_SCSI/ s/^/#undef CONFIG_SCSI/' \
 	init/main.c > init/main.c.tmp
 mv init/main.c.tmp init/main.c
 # Let the system can generate bigger size kernel image
