@@ -37,6 +37,5 @@ Copy_to_image () {
 }
 
 Copy_to_image 6-patch.flp install_patch 
-Copy_to_image root.flp fwrap.sh 
 Copy_to_image root.flp install_root 
 Copy_to_image root.flp install_post 
