@@ -60,7 +60,7 @@ sed -e '/^KB/ s/^/# /' \
 	-e '/^ROOT_DEV/ s/.*/ROOT_DEV = \/dev\/hda2/' \
 	-e '/^#SVGA_MODE/ s/.*/SVGA_MODE= -DSVGA_MODE=NORMAL_VGA/' \
 	-e 's/-mcc//g' \
-	-e '/DRIVERS/ s/\ \\$//' \
+	-e '/^DRIVERS/ s/\ \\$//' \
 	-e '/scsi.a/ s/^/#/' \
 	Makefile > Makefile.tmp
 mv Makefile.tmp Makefile
