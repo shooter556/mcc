@@ -51,9 +51,7 @@ gzip -dc /mnt/libm.2.2.2.gz > /lib/libm.2.2.2
 
 # Fix linux source files
 echo "Fixing source files..."
-cd /usr/src
-mv linux-mcc linux
-cd linux
+cd /usr/src/linux
 sed -e '/^KB/ s/^/# /' \
 	-e '/^KEYBOARD/ s/^/# /' \
 	-e '/DKBD_US/ s/^# //' \
