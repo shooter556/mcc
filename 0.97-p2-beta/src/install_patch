@@ -56,10 +56,9 @@ mv linux-mcc linux
 cd linux
 sed -e '/^KB/ s/^/# /' \
 	-e '/^KEYBOARD/ s/^/# /' \
-	-e '/KBD_US/ s/^# //' \
+	-e '/DKBD_US/ s/^# //' \
 	-e '/^ROOT_DEV/ s/.*/ROOT_DEV = \/dev\/hda2/' \
 	-e '/^#SVGA_MODE/ s/.*/SVGA_MODE= -DSVGA_MODE=NORMAL_VGA/' \
-	-e 's/-mcc//g' \
 	-e '/^DRIVERS/ s/\ \\$//' \
 	-e '/scsi.a/ s/^/#/' \
 	Makefile > Makefile.tmp
