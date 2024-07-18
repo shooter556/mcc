@@ -72,7 +72,7 @@ sed -e '/^#define SYS_SIZE/ s/.*/#define SYS_SIZE 0x7000/' \
 mv tools/build.c.tmp tools/build.c
 sed -e '/^SUBDIRS/ s/.*/SUBDIRS = tcp/' \
 	-e '/^SOCK_FLAGS/ s/.*/SOCK_FLAGS = -DINET_SOCKETS/' \
-	-e '/#.*tcp\/tcpip.o/ s/#//g' \
+	-e '/^[^#]#.*tcp\/tcpip.o/ s/#//g' \
 	net/Makefile > net/Makefile.tmp
 mv net/Makefile.tmp net/Makefile
 
