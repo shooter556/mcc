@@ -1,0 +1,48 @@
+#!/bin/bash
+
+function Usage() {
+echo
+echo "$0 [round1|round2]"
+echo "round1: make partitions."
+echo "round2: quick install after reboot."
+echo "round3: install other software after reboot."
+echo
+}
+
+if [ $# -eq 0 ]
+then
+    Usage
+    exit 1
+fi
+
+tgt_disk="hda"
+swap_size="16"
+
+if [ "$1" = "round1" ]
+then
+    echo
+    echo "Running install $1."
+    echo
+    ffdisk $tgt_disk 1 $swap_size
+    ffdisk $tgt_disk 2 end
+    ffdisk $tgt_disk 1 swap
+    ffdisk $tgt_disk 2 ext
+elif [ $1 = "round2" ]
+then
+    echo
+    echo "Running install $1."
+    echo
+    ffdisk $tgt_disk 1 format
+    ffdisk $tgt_disk 2 format
+    mount -t ext /dev/${tgt_disk}2 /root
+    ( echo y; echo y; ) | /mnt/bin/install_root
+elif [ $1 = "round3" ]
+then
+    echo
+    echo "Running install $1."
+    echo
+    /bin/install_post
+else
+    echo "Invalid option(s)."
+    exit 1
+fi    
