@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# 1st argument is the disk name
+tgt_disk="/dev/$1"
+subcommand=$2
+
+function Combine() {
+local str="$1"
+local count=$(echo "$str"|tr -cd ','|wc -c|tr -d ' ')
+local i=1
+local command="( "
+while [ $i -le $((count+1)) ]
+do
+    command=$command"echo $(echo $str|cut -d ',' -f $i); "
+    i=$((i+1))
+done
+command=$command" ) | fdisk $tgt_disk"
+echo $command
+}
+
+eval $(Combine "$subcommand")

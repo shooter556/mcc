@@ -1,0 +1,105 @@
+#!/bin/bash
+
+function Usage() {
+echo
+echo "$0 <device> <partition no> <action>"
+echo
+echo "<device>: hd[abc...]"
+echo "<partiton no>: 1 | 2 | 3 | 4"
+echo "<action>:"
+echo "    <Number>: partition size, unit MB"
+echo "    end: create partition till the end of the disk"
+echo "    minix: change the partition type to minix (default)"
+echo "    swap: change the partition type to swap"
+echo "    ext: change the partition type to extfs"
+echo "    block: get the the count of blocks of a paritition"
+echo "    format: mkfs a paritition according to the type"
+echo "    print: show the partition information."
+echo
+}
+
+if [ $# -eq 0 ]
+then
+    Usage
+    exit 1
+fi
+
+# disk name
+tgt_disk=$1
+dev_disk="/dev/${tgt_disk}"
+# no. of partition
+pno=$2
+# partition size (unit MB)
+psize=$3
+
+wrap="fwrap"
+head=$(eval $wrap $tgt_disk "p,q"|grep $tgt_disk|cut -d ',' -f 1|cut -d ' ' -f 3)
+sector=$(eval $wrap $tgt_disk "p,q"|grep $tgt_disk|cut -d ',' -f 2|cut -d ' ' -f 2)
+cylinder=$(eval $wrap $tgt_disk "p,q"|grep $tgt_disk|cut -d ',' -f 3|cut -d ' ' -f 2)
+block_size=512
+bpb=$((head * sector * block_size))
+# begin cylinder no.
+if echo "$pno" | grep -e "^[0-9]\+$" > /dev/null
+then
+    if [ $pno -eq 1 ]
+    then
+        pbegin=1
+    else
+        pbegin_offset=$(eval $wrap $tgt_disk "p,q"|grep -e "${tgt_disk}[0-9]"|tail -1|tr -s ' '|cut -d ' ' -f 4)
+        pbegin=$((pbegin_offset + 1 )) 
+    fi
+elif [ "$pno" = "print" ]
+then
+    eval $wrap $tgt_disk "p,q"
+    echo
+    exit 0
+else
+    echo "Invalid option(s)."
+    exit 1
+fi
+
+# end cylinder no.
+if echo "$psize" | grep -e "^[0-9]\+$" > /dev/null
+then
+    offset=$((psize * 1024 * 1024 / bpb))
+    pend=$((pbegin + offset))
+    eval $wrap $tgt_disk "n,p,$pno,$pbegin,$pend,w"
+elif [ "$psize" = "end" ]
+then
+    pend=$cylinder
+    eval $wrap $tgt_disk "n,p,$pno,$pbegin,$pend,w"
+elif [ "$psize" = "minix" ]
+then
+    eval $wrap $tgt_disk "t,$pno,81,w"
+elif [ "$psize" = "swap" ]
+then
+    eval $wrap $tgt_disk "t,$pno,82,w"
+elif [ "$psize" = "ext" ]
+then
+    eval $wrap $tgt_disk "t,$pno,83,w"
+elif [ "$psize" = "block" ]
+then
+    eval $wrap $tgt_disk "p,q"|grep -e "${tgt_disk}${pno}"|tr -s ' '|cut -d ' ' -f 5|tr -d '+'
+elif [ "$psize" = "format" ]
+then
+    type=$(eval $wrap $tgt_disk "p,q"|grep -e "${tgt_disk}${pno}"|tr -s ' '|cut -d ' ' -f 6)
+    blcount=$(eval $wrap $tgt_disk "p,q"|grep -e "${tgt_disk}${pno}"|tr -s ' '|cut -d ' ' -f 5|tr -d '+')
+    case $type in
+    81)
+        mkfs ${dev_disk}${pno} $blcount
+        ;;
+    82)
+        mkswap ${dev_disk}${pno} $blcount
+        ;;
+    83)
+        mkefs ${dev_disk}${pno} $blcount
+        ;;
+    *)
+        echo "Unsupported fs type."
+        exit 1
+        ;;
+    esac
+else
+    echo "Invalid option(s)."
+    exit 1
+fi
