@@ -35,7 +35,7 @@ then
     echo "Set root partition..."
     echo
     ffdisk $tgt_disk 2 ext > /dev/null
-    echo "Please keep inserting the boot floppy, and reboot the machine."
+    echo "Please insert the boot floppy, and reboot the machine."
 elif [ $1 = "round2" ]
 then
     echo
