@@ -23,17 +23,30 @@ then
     echo
     echo "Running install $1."
     echo
-    ffdisk $tgt_disk 1 $swap_size
-    ffdisk $tgt_disk 2 end
-    ffdisk $tgt_disk 1 swap
-    ffdisk $tgt_disk 2 ext
+    echo "Creating swap partition..."
+    echo
+    ffdisk $tgt_disk 1 $swap_size > /dev/null
+    echo "Creating root partition..."
+    echo
+    ffdisk $tgt_disk 2 end > /dev/null
+    echo "Set swap partition..."
+    echo
+    ffdisk $tgt_disk 1 swap > /dev/null
+    echo "Set root partition..."
+    echo
+    ffdisk $tgt_disk 2 ext > /dev/null
+    echo "Please keep inserting the boot floppy, and reboot the machine."
 elif [ $1 = "round2" ]
 then
     echo
     echo "Running install $1."
     echo
-    ffdisk $tgt_disk 1 format
-    ffdisk $tgt_disk 2 format
+    echo "Formatting swap partition..."
+    echo
+    ffdisk $tgt_disk 1 format > /dev/null
+    echo "Formatting root partition..."
+    echo
+    ffdisk $tgt_disk 2 format > /dev/null
     mount -t ext /dev/${tgt_disk}2 /root
     ( echo y; echo y; ) | /mnt/bin/install_root
 elif [ $1 = "round3" ]

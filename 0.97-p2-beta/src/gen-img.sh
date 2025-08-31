@@ -40,3 +40,5 @@ Copy_to_image 6-patch.flp install_patch
 Copy_to_image root.flp install_root 
 Copy_to_image root.flp install_post 
 Copy_to_image root.flp qinstall 
+Copy_to_image root.flp ffdisk 
+Copy_to_image root.flp fwrap 
